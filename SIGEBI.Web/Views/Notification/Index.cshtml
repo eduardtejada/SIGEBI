@@ -1,0 +1,54 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Notifications.NotificationDto>
+
+@{
+    ViewData["Title"] = "Notificaciones";
+}
+
+<div class="sg-page-header">
+    <h1>Log de Notificaciones</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.Type)</th>
+                <th>@Html.DisplayNameFor(model => model.Message)</th>
+                <th>@Html.DisplayNameFor(model => model.SentAt)</th>
+                <th>@Html.DisplayNameFor(model => model.WasRead)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><span class="sg-pill sg-pill-amber">@item.Type</span></td>
+                        <td>@item.Message</td>
+                        <td>@item.SentAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @if (item.WasRead)
+                            {
+                                <span class="sg-pill sg-pill-green">Leida</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-muted">Pendiente</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay notificaciones registradas todavia.</div>
+    }
+</div>

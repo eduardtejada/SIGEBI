@@ -1,0 +1,54 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Returns.ReturnDto>
+
+@{
+    ViewData["Title"] = "Devoluciones";
+}
+
+<div class="sg-page-header">
+    <h1>Devoluciones</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>Prestamo</th>
+                <th>@Html.DisplayNameFor(model => model.ReturnDate)</th>
+                <th>@Html.DisplayNameFor(model => model.IsLate)</th>
+                <th>@Html.DisplayNameFor(model => model.Observations)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.LoanId</td>
+                        <td>@item.ReturnDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (item.IsLate)
+                            {
+                                <span class="sg-pill sg-pill-red">Tardia</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-green">A tiempo</span>
+                            }
+                        </td>
+                        <td>@item.Observations</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay devoluciones registradas todavia.</div>
+    }
+</div>

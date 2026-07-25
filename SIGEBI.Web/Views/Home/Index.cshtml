@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="sg-page-header">
+    <h1>Bienvenido a SIGEBI</h1>
+</div>
+<p style="color: var(--sg-text-muted);">Sistema de Gestion de Bibliotecas del Instituto Tecnologico de las Americas (ITLA).</p>
+
+<div class="sg-grid">
+    <a class="sg-tile" asp-controller="User" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Usuarios</span>
+    </a>
+    <a class="sg-tile sg-tile-blue" asp-controller="Book" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Catalogo</span>
+    </a>
+    <a class="sg-tile sg-tile-blue" asp-controller="Loan" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Prestamos</span>
+    </a>
+    <a class="sg-tile sg-tile-amber" asp-controller="Return" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Devoluciones</span>
+    </a>
+    <a class="sg-tile sg-tile-red" asp-controller="Penalty" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Penalizaciones</span>
+    </a>
+    <a class="sg-tile" asp-controller="Notification" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Notificaciones</span>
+    </a>
+    <a class="sg-tile" asp-controller="AuditLog" asp-action="Index">
+        <span class="sg-tile-label">Modulo</span>
+        <span class="sg-tile-value">Auditoria</span>
+    </a>
+</div>

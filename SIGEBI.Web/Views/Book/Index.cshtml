@@ -1,0 +1,58 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Catalog.BookDto>
+
+@{
+    ViewData["Title"] = "Catalogo";
+}
+
+<div class="sg-page-header">
+    <h1>Catalogo Bibliografico</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.ISBN)</th>
+                <th>@Html.DisplayNameFor(model => model.Title)</th>
+                <th>@Html.DisplayNameFor(model => model.Author)</th>
+                <th>@Html.DisplayNameFor(model => model.Category)</th>
+                <th>@Html.DisplayNameFor(model => model.TotalCopies)</th>
+                <th>@Html.DisplayNameFor(model => model.Status)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.ISBN)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Title)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Author)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Category)</td>
+                        <td>@Html.DisplayFor(modelItem => item.TotalCopies)</td>
+                        <td>
+                            @if (item.Status == "Available")
+                            {
+                                <span class="sg-pill sg-pill-green">Disponible</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-red">@item.Status</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay libros registrados todavia.</div>
+    }
+</div>

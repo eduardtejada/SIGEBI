@@ -1,0 +1,58 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Reports.AuditLogDto>
+
+@{
+    ViewData["Title"] = "Auditoria";
+}
+
+<div class="sg-page-header">
+    <h1>Log de Auditoria del Sistema</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.Actor)</th>
+                <th>@Html.DisplayNameFor(model => model.ActionType)</th>
+                <th>@Html.DisplayNameFor(model => model.Module)</th>
+                <th>@Html.DisplayNameFor(model => model.Description)</th>
+                <th>@Html.DisplayNameFor(model => model.Timestamp)</th>
+                <th>@Html.DisplayNameFor(model => model.WasSuccessful)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Actor</td>
+                        <td>@item.ActionType</td>
+                        <td><span class="sg-pill sg-pill-muted">@item.Module</span></td>
+                        <td>@item.Description</td>
+                        <td>@item.Timestamp.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @if (item.WasSuccessful)
+                            {
+                                <span class="sg-pill sg-pill-green">Exitoso</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-red">Fallido</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay registros de auditoria todavia.</div>
+    }
+</div>

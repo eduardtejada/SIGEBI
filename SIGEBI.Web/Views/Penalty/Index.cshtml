@@ -1,0 +1,54 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Penalties.PenaltyDto>
+
+@{
+    ViewData["Title"] = "Penalizaciones";
+}
+
+<div class="sg-page-header">
+    <h1>Penalizaciones</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>@Html.DisplayNameFor(model => model.Reason)</th>
+                <th>@Html.DisplayNameFor(model => model.Status)</th>
+                <th>@Html.DisplayNameFor(model => model.ResolvedAt)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.UserId</td>
+                        <td>@item.Reason</td>
+                        <td>
+                            @if (item.Status == "Resolved")
+                            {
+                                <span class="sg-pill sg-pill-green">Resuelta</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-red">@item.Status</span>
+                            }
+                        </td>
+                        <td>@(item.ResolvedAt.HasValue ? item.ResolvedAt.Value.ToString("dd/MM/yyyy") : "-")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay penalizaciones registradas todavia.</div>
+    }
+</div>

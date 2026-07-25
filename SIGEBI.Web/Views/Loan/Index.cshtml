@@ -1,0 +1,60 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Loans.LoanDto>
+
+@{
+    ViewData["Title"] = "Prestamos";
+}
+
+<div class="sg-page-header">
+    <h1>Prestamos</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Libro</th>
+                <th>@Html.DisplayNameFor(model => model.StartDate)</th>
+                <th>@Html.DisplayNameFor(model => model.DueDate)</th>
+                <th>@Html.DisplayNameFor(model => model.Status)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.UserId</td>
+                        <td>@item.BookId</td>
+                        <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                        <td>@item.DueDate.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (item.Status == "Active")
+                            {
+                                <span class="sg-pill sg-pill-green">Activo</span>
+                            }
+                            else if (item.Status == "Overdue")
+                            {
+                                <span class="sg-pill sg-pill-red">Atrasado</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-muted">@item.Status</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay prestamos registrados todavia.</div>
+    }
+</div>

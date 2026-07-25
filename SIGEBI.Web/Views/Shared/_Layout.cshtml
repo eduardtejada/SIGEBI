@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIGEBI</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="sg-shell">
+        <aside class="sg-sidebar">
+            <div class="sg-brand">
+                <span class="sg-logo">S</span> SIGEBI
+            </div>
+            <nav class="sg-nav">
+                <a asp-controller="Home" asp-action="Index">Inicio</a>
+                <a asp-controller="User" asp-action="Index">Usuarios</a>
+                <a asp-controller="Book" asp-action="Index">Catalogo</a>
+                <a asp-controller="Loan" asp-action="Index">Prestamos</a>
+                <a asp-controller="Return" asp-action="Index">Devoluciones</a>
+                <a asp-controller="Penalty" asp-action="Index">Penalizaciones</a>
+                <a asp-controller="Notification" asp-action="Index">Notificaciones</a>
+                <a asp-controller="AuditLog" asp-action="Index">Auditoria</a>
+            </nav>
+        </aside>
+
+        <div class="sg-main">
+            <div class="sg-topbar">
+                <span class="sg-title">@ViewData["Title"]</span>
+                <span class="sg-title">SIGEBI - ITLA</span>
+            </div>
+            <div class="sg-content">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,67 @@
+@model IEnumerable<SIGEBI.Application.Dtos.Users.UserDto>
+
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<div class="sg-page-header">
+    <h1>Usuarios</h1>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-panel">
+    <table class="sg-table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.FullName)</th>
+                <th>@Html.DisplayNameFor(model => model.InstitutionalId)</th>
+                <th>@Html.DisplayNameFor(model => model.Email)</th>
+                <th>@Html.DisplayNameFor(model => model.Type)</th>
+                <th>@Html.DisplayNameFor(model => model.Status)</th>
+                <th>Penalidad</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.FullName)</td>
+                        <td>@Html.DisplayFor(modelItem => item.InstitutionalId)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                        <td><span class="sg-pill sg-pill-muted">@item.Type</span></td>
+                        <td>
+                            @if (item.Status == "Active")
+                            {
+                                <span class="sg-pill sg-pill-green">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-red">@item.Status</span>
+                            }
+                        </td>
+                        <td>
+                            @if (item.HasActivePenalty)
+                            {
+                                <span class="sg-pill sg-pill-red">Con penalidad</span>
+                            }
+                            else
+                            {
+                                <span class="sg-pill sg-pill-muted">Sin penalidad</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    @if (Model == null || !Model.Any())
+    {
+        <div class="sg-empty">No hay usuarios registrados todavia.</div>
+    }
+</div>
