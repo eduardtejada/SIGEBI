@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Penalizaciones";
+    var nombresUsuarios = (Dictionary<Guid, string>)ViewBag.NombresUsuarios;
 }
 
 <div class="sg-page-header">
@@ -30,7 +31,7 @@
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td>@item.UserId</td>
+                        <td>@(nombresUsuarios.ContainsKey(item.UserId) ? nombresUsuarios[item.UserId] : "Usuario desconocido")</td>
                         <td>@item.Reason</td>
                         <td>
                             @if (item.Status == "Resolved")

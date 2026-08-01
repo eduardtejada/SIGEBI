@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Prestamos";
+    var nombresUsuarios = (Dictionary<Guid, string>)ViewBag.NombresUsuarios;
+    var titulosLibros = (Dictionary<Guid, string>)ViewBag.TitulosLibros;
 }
 
 <div class="sg-page-header">
@@ -30,8 +32,8 @@
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td>@item.UserId</td>
-                        <td>@item.BookId</td>
+                        <td>@(nombresUsuarios.ContainsKey(item.UserId) ? nombresUsuarios[item.UserId] : "Usuario desconocido")</td>
+                        <td>@(titulosLibros.ContainsKey(item.BookId) ? titulosLibros[item.BookId] : "Libro desconocido")</td>
                         <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
                         <td>@item.DueDate.ToString("dd/MM/yyyy")</td>
                         <td>
@@ -58,6 +60,7 @@
         <div class="sg-empty">No hay prestamos registrados todavia.</div>
     }
 </div>
+
 @if (!string.IsNullOrEmpty(ViewBag.Exito))
 {
     <div class="sg-alert sg-alert-success">@ViewBag.Exito</div>
@@ -67,12 +70,30 @@
     <h2>Solicitar Prestamo</h2>
     <form method="post" asp-controller="Loan" asp-action="Solicitar">
         <div class="sg-field">
-            <label>ID del Usuario</label>
-            <input type="text" name="userId" placeholder="GUID del usuario" required />
+            <label>Usuario</label>
+            <select name="userId" required>
+                <option value="">-- Selecciona un usuario --</option>
+                @if (ViewBag.Usuarios != null)
+                {
+                    @foreach (var u in ViewBag.Usuarios)
+                    {
+                        <option value="@u.Id">@u.FullName (@u.InstitutionalId)</option>
+                    }
+                }
+            </select>
         </div>
         <div class="sg-field">
-            <label>ID del Libro</label>
-            <input type="text" name="bookId" placeholder="GUID del libro" required />
+            <label>Libro</label>
+            <select name="bookId" required>
+                <option value="">-- Selecciona un libro --</option>
+                @if (ViewBag.Libros != null)
+                {
+                    @foreach (var b in ViewBag.Libros)
+                    {
+                        <option value="@b.Id">@b.Title (@b.ISBN)</option>
+                    }
+                }
+            </select>
         </div>
         <div class="sg-field">
             <label>Fecha limite</label>

@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Devoluciones";
+    var etiquetasPrestamos = (Dictionary<Guid, string>)ViewBag.EtiquetasPrestamos;
 }
 
 <div class="sg-page-header">
@@ -29,7 +30,7 @@
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td>@item.LoanId</td>
+                        <td>@(etiquetasPrestamos.ContainsKey(item.LoanId) ? etiquetasPrestamos[item.LoanId] : "Prestamo desconocido")</td>
                         <td>@item.ReturnDate.ToString("dd/MM/yyyy")</td>
                         <td>
                             @if (item.IsLate)
@@ -62,12 +63,30 @@
     <h2>Registrar Devolucion</h2>
     <form method="post" asp-controller="Return" asp-action="Registrar">
         <div class="sg-field">
-            <label>ID del Prestamo</label>
-            <input type="text" name="loanId" placeholder="GUID del prestamo" required />
+            <label>Prestamo a devolver</label>
+            <select name="loanId" required>
+                <option value="">-- Selecciona un prestamo --</option>
+                @if (ViewBag.PrestamosPendientes != null)
+                {
+                    @foreach (var p in ViewBag.PrestamosPendientes)
+                    {
+                        <option value="@p.Id">@p.Label</option>
+                    }
+                }
+            </select>
         </div>
         <div class="sg-field">
-            <label>ID del Usuario que procesa</label>
-            <input type="text" name="processedByUserId" placeholder="GUID del usuario" required />
+            <label>Procesado por</label>
+            <select name="processedByUserId" required>
+                <option value="">-- Selecciona quien procesa --</option>
+                @if (ViewBag.Usuarios != null)
+                {
+                    @foreach (var u in ViewBag.Usuarios)
+                    {
+                        <option value="@u.Id">@u.FullName (@u.InstitutionalId)</option>
+                    }
+                }
+            </select>
         </div>
         <button type="submit" class="sg-btn">Registrar devolucion</button>
     </form>

@@ -1,21 +1,26 @@
 using Microsoft.AspNetCore.Mvc;
 using SIGEBI.Application.Interfaces;
+using System.Linq;
 
 namespace SIGEBI.Web.Controllers
 {
     public class PenaltyController : Controller
     {
         private readonly IPenaltyService _penaltyService;
+        private readonly IUserService _userService;
 
-        public PenaltyController(IPenaltyService penaltyService)
+        public PenaltyController(IPenaltyService penaltyService, IUserService userService)
         {
             _penaltyService = penaltyService;
+            _userService = userService;
         }
 
         // GET: Penalty
         public async Task<IActionResult> Index()
         {
             var result = await _penaltyService.GetAllAsync();
+
+            await CargarNombresUsuarios();
 
             if (!result.IsSuccess)
             {
@@ -40,6 +45,15 @@ namespace SIGEBI.Web.Controllers
 
             return RedirectToAction("Index");
         }
+
+        private async Task CargarNombresUsuarios()
+        {
+            var usuariosResult = await _userService.GetAllAsync();
+            var usuarios = usuariosResult.IsSuccess ? usuariosResult.Data : null;
+
+            ViewBag.NombresUsuarios = usuarios != null
+                ? usuarios.ToDictionary(u => u.Id, u => u.FullName + " (" + u.InstitutionalId + ")")
+                : new Dictionary<Guid, string>();
+        }
     }
 }
-     
