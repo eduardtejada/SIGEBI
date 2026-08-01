@@ -8,7 +8,7 @@
 </head>
 <body>
     <div class="sg-shell">
-        <aside class="sg-sidebar">
+        <aside class="sg-sidebar" style="display:flex; flex-direction:column;">
             <div class="sg-brand">
                 <span class="sg-logo">S</span> SIGEBI
             </div>
@@ -22,6 +22,16 @@
                 <a asp-controller="Notification" asp-action="Index">Notificaciones</a>
                 <a asp-controller="AuditLog" asp-action="Index">Auditoria</a>
             </nav>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <div class="sg-navbar-user">
+                    <div>
+                        <div style="font-size:0.85rem; font-weight:600;">@User.Identity.Name</div>
+                        <a asp-controller="Account" asp-action="Logout">Cerrar sesion</a>
+                    </div>
+                </div>
+            }
         </aside>
 
         <div class="sg-main">

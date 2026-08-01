@@ -12,10 +12,16 @@ namespace SIGEBI.Web.Controllers
             _auditLogService = auditLogService;
         }
 
-        // GET: AuditLog
-        public async Task<IActionResult> Index()
+       
+        public async Task<IActionResult> Index(DateTime? desde, DateTime? hasta)
         {
-            var result = await _auditLogService.GetAllAsync();
+            var from = desde ?? DateTime.UtcNow.AddMonths(-1);
+            var to = hasta ?? DateTime.UtcNow;
+
+            var result = await _auditLogService.GetByDateRangeAsync(from, to);
+
+            ViewBag.Desde = from.ToString("yyyy-MM-dd");
+            ViewBag.Hasta = to.ToString("yyyy-MM-dd");
 
             if (!result.IsSuccess)
             {

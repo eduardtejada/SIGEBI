@@ -8,6 +8,22 @@
     <h1>Log de Auditoria del Sistema</h1>
 </div>
 
+<div class="sg-form-card" style="margin-bottom: 1.5rem;">
+    <form method="get" asp-controller="AuditLog" asp-action="Index">
+        <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+            <div class="sg-field" style="margin-bottom: 0;">
+                <label>Desde</label>
+                <input type="date" name="desde" value="@ViewBag.Desde" />
+            </div>
+            <div class="sg-field" style="margin-bottom: 0;">
+                <label>Hasta</label>
+                <input type="date" name="hasta" value="@ViewBag.Hasta" />
+            </div>
+            <button type="submit" class="sg-btn">Filtrar</button>
+        </div>
+    </form>
+</div>
+
 @if (!string.IsNullOrEmpty(ViewBag.Message))
 {
     <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>

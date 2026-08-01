@@ -52,3 +52,23 @@
         <div class="sg-empty">No hay devoluciones registradas todavia.</div>
     }
 </div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Exito))
+{
+    <div class="sg-alert sg-alert-success">@ViewBag.Exito</div>
+}
+
+<div class="sg-form-card" style="margin-top: 1.5rem;">
+    <h2>Registrar Devolucion</h2>
+    <form method="post" asp-controller="Return" asp-action="Registrar">
+        <div class="sg-field">
+            <label>ID del Prestamo</label>
+            <input type="text" name="loanId" placeholder="GUID del prestamo" required />
+        </div>
+        <div class="sg-field">
+            <label>ID del Usuario que procesa</label>
+            <input type="text" name="processedByUserId" placeholder="GUID del usuario" required />
+        </div>
+        <button type="submit" class="sg-btn">Registrar devolucion</button>
+    </form>
+</div>

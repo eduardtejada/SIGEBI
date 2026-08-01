@@ -25,5 +25,25 @@ namespace SIGEBI.Web.Controllers
 
             return View(result.Data);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Solicitar(Guid userId, Guid bookId, DateTime dueDate)
+        {
+            var dto = new SIGEBI.Application.Dtos.Loans.SaveLoanDto
+            {
+                UserId = userId,
+                BookId = bookId,
+                DueDate = dueDate,
+                CreatedBy = "Admin"
+            };
+
+            var result = await _loanService.SaveAsync(dto);
+
+            var listResult = await _loanService.GetAllAsync();
+            ViewBag.Exito = result.IsSuccess ? result.Message : null;
+            ViewBag.Message = result.IsSuccess ? null : result.Message;
+
+            return View("Index", listResult.Data);
+        }
     }
 }

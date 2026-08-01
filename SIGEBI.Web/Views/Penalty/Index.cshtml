@@ -21,6 +21,7 @@
                 <th>@Html.DisplayNameFor(model => model.Reason)</th>
                 <th>@Html.DisplayNameFor(model => model.Status)</th>
                 <th>@Html.DisplayNameFor(model => model.ResolvedAt)</th>
+                <th>Accion</th>
             </tr>
         </thead>
         <tbody>
@@ -42,6 +43,14 @@
                             }
                         </td>
                         <td>@(item.ResolvedAt.HasValue ? item.ResolvedAt.Value.ToString("dd/MM/yyyy") : "-")</td>
+                        <td>
+                            @if (item.Status != "Resolved")
+                            {
+                                <form method="post" asp-controller="Penalty" asp-action="Resolver" asp-route-id="@item.Id">
+                                    <button type="submit" class="sg-btn sg-btn-sm">Resolver</button>
+                                </form>
+                            }
+                        </td>
                     </tr>
                 }
             }

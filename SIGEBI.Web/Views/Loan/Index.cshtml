@@ -58,3 +58,26 @@
         <div class="sg-empty">No hay prestamos registrados todavia.</div>
     }
 </div>
+@if (!string.IsNullOrEmpty(ViewBag.Exito))
+{
+    <div class="sg-alert sg-alert-success">@ViewBag.Exito</div>
+}
+
+<div class="sg-form-card" style="margin-top: 1.5rem;">
+    <h2>Solicitar Prestamo</h2>
+    <form method="post" asp-controller="Loan" asp-action="Solicitar">
+        <div class="sg-field">
+            <label>ID del Usuario</label>
+            <input type="text" name="userId" placeholder="GUID del usuario" required />
+        </div>
+        <div class="sg-field">
+            <label>ID del Libro</label>
+            <input type="text" name="bookId" placeholder="GUID del libro" required />
+        </div>
+        <div class="sg-field">
+            <label>Fecha limite</label>
+            <input type="date" name="dueDate" required />
+        </div>
+        <button type="submit" class="sg-btn">Solicitar prestamo</button>
+    </form>
+</div>

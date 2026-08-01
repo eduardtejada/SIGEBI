@@ -296,3 +296,43 @@ table.sg-table tbody tr:hover { background-color: rgba(22, 185, 129, 0.05); }
     color: var(--sg-text-muted);
     font-size: 0.9rem;
 }
+.sg-alert-success {
+    background-color: rgba(22, 185, 129, 0.12);
+    border: 1px solid rgba(22, 185, 129, 0.35);
+    color: var(--sg-accent);
+}
+.sg-alert-success {
+    background-color: rgba(22, 185, 129, 0.12);
+    border: 1px solid rgba(22, 185, 129, 0.4);
+    color: var(--sg-accent);
+}
+.sg-login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--sg-bg);
+}
+
+.sg-login-card {
+    width: 100%;
+    max-width: 380px;
+}
+
+.sg-navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sg-border);
+}
+
+    .sg-navbar-user a {
+        font-size: 0.82rem;
+        color: var(--sg-text-muted);
+    }
+
+        .sg-navbar-user a:hover {
+            color: var(--sg-accent);
+        }

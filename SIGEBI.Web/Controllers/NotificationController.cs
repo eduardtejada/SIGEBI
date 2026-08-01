@@ -12,7 +12,7 @@ namespace SIGEBI.Web.Controllers
             _notificationService = notificationService;
         }
 
-        // GET: Notification
+        
         public async Task<IActionResult> Index()
         {
             var result = await _notificationService.GetAllAsync();
@@ -24,6 +24,21 @@ namespace SIGEBI.Web.Controllers
             }
 
             return View(result.Data);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> MarcarLeida(Guid id)
+        {
+            var dto = new SIGEBI.Application.Dtos.Notifications.UpdateNotificationDto
+            {
+                Id = id,
+                WasRead = true,
+                UpdatedBy = "Admin"
+            };
+
+            await _notificationService.UpdateAsync(dto);
+
+            return RedirectToAction("Index");
         }
     }
 }

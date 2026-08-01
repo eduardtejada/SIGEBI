@@ -1,0 +1,49 @@
+﻿@model SIGEBI.Application.Dtos.Users.SaveUserDto
+
+@{
+    ViewData["Title"] = "Nuevo Usuario";
+}
+
+<div class="sg-page-header">
+    <h1>Nuevo Usuario</h1>
+    <a class="sg-btn-outline" asp-controller="User" asp-action="Index">Volver</a>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-form-card">
+    <h2>Datos del usuario</h2>
+    <form asp-controller="User" asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="sg-field">
+            <label asp-for="FullName">Nombre completo</label>
+            <input asp-for="FullName" required />
+        </div>
+
+        <div class="sg-field">
+            <label asp-for="InstitutionalId">Matricula</label>
+            <input asp-for="InstitutionalId" required />
+        </div>
+
+        <div class="sg-field">
+            <label asp-for="Email">Correo electronico</label>
+            <input asp-for="Email" type="email" required />
+        </div>
+
+        <div class="sg-field">
+            <label asp-for="Type">Tipo de usuario</label>
+            <select asp-for="Type" required>
+                <option value="">-- Selecciona --</option>
+                <option value="Student">Estudiante</option>
+                <option value="Teacher">Docente</option>
+                <option value="Staff">Personal</option>
+            </select>
+        </div>
+
+        <button type="submit" class="sg-btn">Guardar Usuario</button>
+    </form>
+</div>

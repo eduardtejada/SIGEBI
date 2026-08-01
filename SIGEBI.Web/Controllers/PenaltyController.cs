@@ -25,5 +25,21 @@ namespace SIGEBI.Web.Controllers
 
             return View(result.Data);
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Resolver(Guid id)
+        {
+            var dto = new SIGEBI.Application.Dtos.Penalties.UpdatePenaltyDto
+            {
+                Id = id,
+                ResolutionReason = "Resuelta por el administrador.",
+                UpdatedBy = "Admin"
+            };
+
+            await _penaltyService.ResolveAsync(dto);
+
+            return RedirectToAction("Index");
+        }
     }
 }
+     

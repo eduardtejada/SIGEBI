@@ -56,3 +56,34 @@
         <div class="sg-empty">No hay libros registrados todavia.</div>
     }
 </div>
+@if (!string.IsNullOrEmpty(ViewBag.Exito))
+{
+    <div class="sg-alert sg-alert-success">@ViewBag.Exito</div>
+}
+
+<div class="sg-form-card" style="margin-top: 1.5rem;">
+    <h2>Registrar Libro</h2>
+    <form method="post" asp-controller="Book" asp-action="Registrar">
+        <div class="sg-field">
+            <label>ISBN</label>
+            <input type="text" name="isbn" required />
+        </div>
+        <div class="sg-field">
+            <label>Titulo</label>
+            <input type="text" name="title" required />
+        </div>
+        <div class="sg-field">
+            <label>Autor</label>
+            <input type="text" name="author" required />
+        </div>
+        <div class="sg-field">
+            <label>Categoria</label>
+            <input type="text" name="category" required />
+        </div>
+        <div class="sg-field">
+            <label>Cantidad de ejemplares</label>
+            <input type="number" name="totalCopies" min="1" required />
+        </div>
+        <button type="submit" class="sg-btn">Registrar libro</button>
+    </form>
+</div>

@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Iniciar sesion";
+    Layout = "_LayoutAuth";
+}
+
+<div class="sg-login-wrapper">
+    <div class="sg-form-card sg-login-card">
+        <div class="sg-brand" style="margin-bottom: 1.5rem; justify-content: center;">
+            <span class="sg-logo">S</span> SIGEBI
+        </div>
+        <h2 style="text-align:center;">Acceso Seguro</h2>
+        <p style="text-align:center; color: var(--sg-text-muted); font-size: 0.85rem; margin-top: -0.5rem;">
+            Ingresa tu matricula
+        </p>
+
+        @if (!string.IsNullOrEmpty(ViewBag.Message))
+        {
+            <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <div class="sg-field">
+                <label>Matricula o Empleado</label>
+                <input type="text" name="institutionalId" placeholder="ingresa tu matricula con guion" required autofocus />
+            </div>
+            <button type="submit" class="sg-btn" style="width:100%; justify-content:center;">Iniciar Sesion</button>
+        </form>
+    </div>
+</div>

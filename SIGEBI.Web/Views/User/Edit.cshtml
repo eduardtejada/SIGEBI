@@ -1,0 +1,52 @@
+﻿@model SIGEBI.Application.Dtos.Users.UpdateUserDto
+
+@{
+    ViewData["Title"] = "Editar Usuario";
+}
+
+<div class="sg-page-header">
+    <h1>Editar Usuario</h1>
+    <a class="sg-btn-outline" asp-controller="User" asp-action="Index">Volver</a>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-form-card">
+    <h2>Actualizar datos</h2>
+    <form asp-controller="User" asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="sg-field">
+            <label asp-for="FullName">Nombre completo</label>
+            <input asp-for="FullName" required />
+        </div>
+
+        <div class="sg-field">
+            <label asp-for="Email">Correo electronico</label>
+            <input asp-for="Email" type="email" required />
+        </div>
+
+        <div class="sg-field">
+            <label asp-for="Type">Tipo de usuario</label>
+            <select asp-for="Type" required>
+                <option value="Student">Estudiante</option>
+                <option value="Teacher">Docente</option>
+                <option value="Staff">Personal</option>
+            </select>
+        </div>
+
+        <div class="sg-field">
+            <label asp-for="Status">Estado</label>
+            <select asp-for="Status" required>
+                <option value="Active">Activo</option>
+                <option value="Inactive">Inactivo</option>
+            </select>
+        </div>
+
+        <button type="submit" class="sg-btn">Actualizar Cambios</button>
+    </form>
+</div>
