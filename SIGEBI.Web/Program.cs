@@ -1,14 +1,22 @@
-﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using SIGEBI.IOC;
-using SIGEBI.Persistence.Context;
+using System.Net.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<SIGEBIContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("SIGEBIConnection")));
 
-builder.Services.AddSIGEBIDependencies();
+builder.Services.AddHttpClient("SIGEBIApi", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"] ?? "https://localhost:7140/");
+})
+.ConfigurePrimaryHttpMessageHandler(() =>
+{
+    var handler = new HttpClientHandler();
+    if (builder.Environment.IsDevelopment())
+    {
+        handler.ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true;
+    }
+    return handler;
+});
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -34,7 +42,6 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 

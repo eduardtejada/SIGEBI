@@ -1,55 +1,93 @@
 using Microsoft.AspNetCore.Mvc;
-using SIGEBI.Application.Interfaces;
-using System.Linq;
+using Newtonsoft.Json;
+using SIGEBI.Application.Dtos.Penalties;
+using SIGEBI.Application.Dtos.Users;
+using SIGEBI.Web.Models;
+using System.Text;
 
 namespace SIGEBI.Web.Controllers
 {
     public class PenaltyController : Controller
     {
-        private readonly IPenaltyService _penaltyService;
-        private readonly IUserService _userService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public PenaltyController(IPenaltyService penaltyService, IUserService userService)
+        public PenaltyController(IHttpClientFactory httpClientFactory)
         {
-            _penaltyService = penaltyService;
-            _userService = userService;
+            _httpClientFactory = httpClientFactory;
         }
 
-        // GET: Penalty
         public async Task<IActionResult> Index()
         {
-            var result = await _penaltyService.GetAllAsync();
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+            List<PenaltyDto> penalties = new List<PenaltyDto>();
 
-            await CargarNombresUsuarios();
-
-            if (!result.IsSuccess)
+            try
             {
-                ViewBag.Message = result.Message;
-                return View();
+                var response = await client.GetAsync("api/Penalty");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<PenaltyDto>>>(json);
+
+                if (result != null && result.IsSuccess && result.Data != null)
+                {
+                    penalties = result.Data;
+                }
+                else
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "Error al obtener las penalizaciones."
+                        : result.Message;
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Message = "El servicio de API no está disponible actualmente.";
             }
 
-            return View(result.Data);
+            await CargarNombresUsuarios(client);
+
+            return View(penalties);
         }
 
         [HttpPost]
         public async Task<IActionResult> Resolver(Guid id)
         {
-            var dto = new SIGEBI.Application.Dtos.Penalties.UpdatePenaltyDto
+            var dto = new UpdatePenaltyDto
             {
                 Id = id,
                 ResolutionReason = "Resuelta por el administrador.",
                 UpdatedBy = "Admin"
             };
 
-            await _penaltyService.ResolveAsync(dto);
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+
+            try
+            {
+                var json = JsonConvert.SerializeObject(dto);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                await client.PutAsync("api/Penalty/Resolve", content);
+            }
+            catch (Exception)
+            {
+                TempData["Error"] = "El servicio de API no está disponible para resolver penalizaciones.";
+            }
 
             return RedirectToAction("Index");
         }
 
-        private async Task CargarNombresUsuarios()
+        private async Task CargarNombresUsuarios(HttpClient client)
         {
-            var usuariosResult = await _userService.GetAllAsync();
-            var usuarios = usuariosResult.IsSuccess ? usuariosResult.Data : null;
+            List<UserDto>? usuarios = null;
+
+            try
+            {
+                var response = await client.GetAsync("api/User");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<UserDto>>>(json);
+                if (result != null && result.IsSuccess)
+                    usuarios = result.Data;
+            }
+            catch { }
 
             ViewBag.NombresUsuarios = usuarios != null
                 ? usuarios.ToDictionary(u => u.Id, u => u.FullName + " (" + u.InstitutionalId + ")")

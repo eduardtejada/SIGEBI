@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SIGEBI.Application.Interfaces;
+using Newtonsoft.Json;
+using SIGEBI.Application.Dtos.Users;
+using SIGEBI.Web.Models;
 using System.Security.Claims;
 
 namespace SIGEBI.Web.Controllers
@@ -10,11 +12,11 @@ namespace SIGEBI.Web.Controllers
     [AllowAnonymous]
     public class AccountController : Controller
     {
-        private readonly IUserService _userService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public AccountController(IUserService userService)
+        public AccountController(IHttpClientFactory httpClientFactory)
         {
-            _userService = userService;
+            _httpClientFactory = httpClientFactory;
         }
 
         [AllowAnonymous]
@@ -34,19 +36,34 @@ namespace SIGEBI.Web.Controllers
                 return View();
             }
 
-            var result = await _userService.GetByInstitutionalIdAsync(institutionalId);
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+            UserDto? user = null;
 
-            if (!result.IsSuccess || result.Data == null)
+            try
             {
-                ViewBag.Message = "No se encontro ningun usuario con ese identificador.";
+                var response = await client.GetAsync($"api/User/InstitutionalId/{institutionalId}");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<UserDto>>(json);
+
+                if (result == null || !result.IsSuccess || result.Data == null)
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "No se encontró ningún usuario con ese identificador."
+                        : result.Message;
+                    return View();
+                }
+
+                user = result.Data;
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Message = $"Error al conectar con la API: {ex.Message}";
                 return View();
             }
 
-            var user = result.Data;
-
             if (user.Status != "Active")
             {
-                ViewBag.Message = "Tu usuario no esta activo. Contacta al administrador.";
+                ViewBag.Message = "Tu usuario no está activo. Contacta al administrador.";
                 return View();
             }
 

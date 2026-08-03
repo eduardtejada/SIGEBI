@@ -1,12 +1,26 @@
-﻿@model SIGEBI.Application.Dtos.Users.UpdateUserDto
+@model SIGEBI.Application.Dtos.Users.UserDto
 
 @{
     ViewData["Title"] = "Editar Usuario";
+
+    var tipoOpciones = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "Student",      Text = "Estudiante",               Selected = Model.Type == "Student" },
+        new SelectListItem { Value = "LibraryStaff", Text = "Personal de Biblioteca",   Selected = Model.Type == "LibraryStaff" },
+        new SelectListItem { Value = "Admin",        Text = "Administrador",             Selected = Model.Type == "Admin" }
+    };
+
+    var estadoOpciones = new List<SelectListItem>
+    {
+        new SelectListItem { Value = "Active",    Text = "Activo",     Selected = Model.Status == "Active" },
+        new SelectListItem { Value = "Inactive",  Text = "Inactivo",   Selected = Model.Status == "Inactive" },
+        new SelectListItem { Value = "Suspended", Text = "Suspendido", Selected = Model.Status == "Suspended" }
+    };
 }
 
 <div class="sg-page-header">
     <h1>Editar Usuario</h1>
-    <a class="sg-btn-outline" asp-controller="User" asp-action="Index">Volver</a>
+    <a class="sg-btn-outline" asp-controller="User" asp-action="Index">&#8592; Volver</a>
 </div>
 
 @if (!string.IsNullOrEmpty(ViewBag.Message))
@@ -15,38 +29,36 @@
 }
 
 <div class="sg-form-card">
-    <h2>Actualizar datos</h2>
-    <form asp-controller="User" asp-action="Edit" method="post">
+    <form method="post" asp-controller="User" asp-action="Edit">
         @Html.AntiForgeryToken()
-        <input type="hidden" asp-for="Id" />
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="hidden" name="institutionalId" value="@Model.InstitutionalId" />
 
         <div class="sg-field">
-            <label asp-for="FullName">Nombre completo</label>
-            <input asp-for="FullName" required />
+            <label>Nombre completo</label>
+            <input type="text" name="fullName" value="@Model.FullName" required />
         </div>
-
         <div class="sg-field">
-            <label asp-for="Email">Correo electronico</label>
-            <input asp-for="Email" type="email" required />
+            <label>Matr&iacute;cula</label>
+            <input type="text" value="@Model.InstitutionalId" disabled style="opacity:0.6; cursor:not-allowed;" />
+            <small style="color:var(--sg-text-muted, #888);">La matr&iacute;cula no se puede modificar.</small>
         </div>
-
         <div class="sg-field">
-            <label asp-for="Type">Tipo de usuario</label>
-            <select asp-for="Type" required>
-                <option value="Student">Estudiante</option>
-                <option value="Teacher">Docente</option>
-                <option value="Staff">Personal</option>
-            </select>
+            <label>Email</label>
+            <input type="email" name="email" value="@Model.Email" required />
         </div>
-
         <div class="sg-field">
-            <label asp-for="Status">Estado</label>
-            <select asp-for="Status" required>
-                <option value="Active">Activo</option>
-                <option value="Inactive">Inactivo</option>
-            </select>
+            <label>Tipo</label>
+            <select name="type" asp-items="@tipoOpciones"></select>
+        </div>
+        <div class="sg-field">
+            <label>Estado</label>
+            <select name="status" asp-items="@estadoOpciones"></select>
         </div>
 
-        <button type="submit" class="sg-btn">Actualizar Cambios</button>
+        <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+            <button type="submit" class="sg-btn">Guardar cambios</button>
+            <a class="sg-btn-outline" asp-controller="User" asp-action="Index">Cancelar</a>
+        </div>
     </form>
 </div>

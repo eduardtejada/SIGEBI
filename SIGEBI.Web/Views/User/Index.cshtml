@@ -6,79 +6,81 @@
 
 <div class="sg-page-header">
     <h1>Usuarios</h1>
-    <a class="sg-btn" asp-controller="User" asp-action="Create">+ Nuevo Usuario</a>
 </div>
 
-@if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
+@if (TempData["Exito"] != null)
 {
-    <div class="sg-alert sg-alert-success">@ViewBag.SuccessMessage</div>
+    <div class="sg-alert sg-alert-success">@TempData["Exito"]</div>
 }
-
+@if (TempData["Error"] != null)
+{
+    <div class="sg-alert sg-alert-warning">@TempData["Error"]</div>
+}
 @if (!string.IsNullOrEmpty(ViewBag.Message))
 {
     <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
 }
+@if (!string.IsNullOrEmpty(ViewBag.Exito as string))
+{
+    <div class="sg-alert sg-alert-success">@ViewBag.Exito</div>
+}
 
 <div class="sg-panel">
-    <table class="sg-table">
-        <thead>
-            <tr>
-                <th>@Html.DisplayNameFor(model => model.FullName)</th>
-                <th>@Html.DisplayNameFor(model => model.InstitutionalId)</th>
-                <th>@Html.DisplayNameFor(model => model.Email)</th>
-                <th>@Html.DisplayNameFor(model => model.Type)</th>
-                <th>@Html.DisplayNameFor(model => model.Status)</th>
-                <th>Penalidad</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                @foreach (var item in Model)
+    <div style="overflow-x: auto;">
+        <table class="sg-table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Matr&iacute;cula</th>
+                    <th>Email</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
                 {
-                    <tr>
-                        <td>@Html.DisplayFor(modelItem => item.FullName)</td>
-                        <td>@Html.DisplayFor(modelItem => item.InstitutionalId)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
-                        <td><span class="sg-pill sg-pill-muted">@item.Type</span></td>
-                        <td>
-                            @if (item.Status == "Active")
-                            {
-                                <span class="sg-pill sg-pill-green">Activo</span>
-                            }
-                            else
-                            {
-                                <span class="sg-pill sg-pill-red">@item.Status</span>
-                            }
-                        </td>
-                        <td>
-                            @if (item.HasActivePenalty)
-                            {
-                                <span class="sg-pill sg-pill-red">Con penalidad</span>
-                            }
-                            else
-                            {
-                                <span class="sg-pill sg-pill-muted">Sin penalidad</span>
-                            }
-                        </td>
-                        <td>
-                            <a class="sg-btn-outline sg-btn-sm" asp-controller="User" asp-action="Edit" asp-route-id="@item.Id">Editar</a>
-                        </td>
-                    </tr>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.FullName</td>
+                            <td>@item.InstitutionalId</td>
+                            <td>@item.Email</td>
+                            <td><span class="sg-pill sg-pill-muted">@item.Type</span></td>
+                            <td>
+                                @if (item.Status == "Active")
+                                {
+                                    <span class="sg-pill sg-pill-green">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="sg-pill sg-pill-red">@item.Status</span>
+                                }
+                            </td>
+                            <td style="white-space: nowrap;">
+                                <a class="sg-btn-outline sg-btn-sm"
+                                   asp-controller="User" asp-action="Edit" asp-route-id="@item.Id">Editar</a>
+                                &nbsp;
+                                <form method="post" style="display:inline;"
+                                      asp-controller="User" asp-action="Eliminar" asp-route-id="@item.Id"
+                                      onsubmit="return confirm('&iquest;Est&aacute;s seguro de eliminar a @item.FullName?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="sg-btn-outline sg-btn-sm"
+                                            style="color:#e53e3e; border-color:#e53e3e;">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
                 }
-            }
-        </tbody>
-    </table>
+            </tbody>
+        </table>
+    </div>
     @if (Model == null || !Model.Any())
     {
         <div class="sg-empty">No hay usuarios registrados todavia.</div>
     }
 </div>
-@if (!string.IsNullOrEmpty(ViewBag.Exito))
-{
-    <div class="sg-alert sg-alert-success">@ViewBag.Exito</div>
-}
 
 <div class="sg-form-card" style="margin-top: 1.5rem;">
     <h2>Registrar Usuario</h2>
@@ -88,7 +90,7 @@
             <input type="text" name="fullName" required />
         </div>
         <div class="sg-field">
-            <label>Matricula (Institutional ID)</label>
+            <label>Matr&iacute;cula (Institutional ID)</label>
             <input type="text" name="institutionalId" required />
         </div>
         <div class="sg-field">
@@ -98,9 +100,10 @@
         <div class="sg-field">
             <label>Tipo</label>
             <select name="type">
-                <option value="Student">Student</option>
-                <option value="Staff">Staff</option>
-                <option value="Admin">Admin</option>
+                <option value="Student">Estudiante</option>
+                <option value="LibraryStaff">Personal de Biblioteca</option>
+                <option value="Teacher">Maestro</option>
+                <option value="Admin">Administrador</option>
             </select>
         </div>
         <button type="submit" class="sg-btn">Registrar usuario</button>

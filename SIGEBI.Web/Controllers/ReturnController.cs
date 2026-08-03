@@ -1,73 +1,138 @@
 using Microsoft.AspNetCore.Mvc;
-using SIGEBI.Application.Interfaces;
-using System.Linq;
+using Newtonsoft.Json;
+using SIGEBI.Application.Dtos.Catalog;
+using SIGEBI.Application.Dtos.Loans;
+using SIGEBI.Application.Dtos.Returns;
+using SIGEBI.Application.Dtos.Users;
+using SIGEBI.Web.Models;
+using System.Text;
 
 namespace SIGEBI.Web.Controllers
 {
     public class ReturnController : Controller
     {
-        private readonly IReturnService _returnService;
-        private readonly ILoanService _loanService;
-        private readonly IUserService _userService;
-        private readonly IBookService _bookService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public ReturnController(IReturnService returnService, ILoanService loanService, IUserService userService, IBookService bookService)
+        public ReturnController(IHttpClientFactory httpClientFactory)
         {
-            _returnService = returnService;
-            _loanService = loanService;
-            _userService = userService;
-            _bookService = bookService;
+            _httpClientFactory = httpClientFactory;
         }
 
-        // GET: Return
         public async Task<IActionResult> Index()
         {
-            var result = await _returnService.GetAllAsync();
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+            List<ReturnDto> returns = new List<ReturnDto>();
 
-            await CargarListasParaFormulario();
-
-            if (!result.IsSuccess)
+            try
             {
-                ViewBag.Message = result.Message;
-                return View();
+                var response = await client.GetAsync("api/Return");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<ReturnDto>>>(json);
+
+                if (result != null && result.IsSuccess && result.Data != null)
+                {
+                    returns = result.Data;
+                }
+                else
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "Error al obtener las devoluciones."
+                        : result.Message;
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Message = "El servicio de API no está disponible actualmente.";
             }
 
-            return View(result.Data);
+            await CargarListasParaFormulario(client);
+
+            return View(returns);
         }
 
         [HttpPost]
         public async Task<IActionResult> Registrar(Guid loanId, Guid processedByUserId)
         {
-            var dto = new SIGEBI.Application.Dtos.Returns.SaveReturnDto
+            var dto = new SaveReturnDto
             {
                 LoanId = loanId,
                 ProcessedByUserId = processedByUserId,
                 CreatedBy = "Admin"
             };
 
-            var result = await _returnService.SaveAsync(dto);
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
 
-            var listResult = await _returnService.GetAllAsync();
-            ViewBag.Exito = result.IsSuccess ? result.Message : null;
-            ViewBag.Message = result.IsSuccess ? null : result.Message;
+            try
+            {
+                var json = JsonConvert.SerializeObject(dto);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            await CargarListasParaFormulario();
+                var response = await client.PostAsync("api/Return", content);
+                var responseJson = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult>(responseJson);
 
-            return View("Index", listResult.Data);
+                if (result != null && result.IsSuccess)
+                {
+                    ViewBag.Exito = result.Message;
+                }
+                else
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "Error al registrar la devolución."
+                        : result.Message;
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Message = "El servicio de API no está disponible para registrar devoluciones.";
+            }
+
+            List<ReturnDto> returns = new List<ReturnDto>();
+            try
+            {
+                var response = await client.GetAsync("api/Return");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<ReturnDto>>>(json);
+                if (result != null && result.IsSuccess && result.Data != null)
+                    returns = result.Data;
+            }
+            catch { }
+
+            await CargarListasParaFormulario(client);
+
+            return View("Index", returns);
         }
 
-        private async Task CargarListasParaFormulario()
+        private async Task CargarListasParaFormulario(HttpClient client)
         {
-            var prestamosResult = await _loanService.GetAllAsync();
-            var usuariosResult = await _userService.GetAllAsync();
-            var librosResult = await _bookService.GetAllAsync();
+            List<LoanDto>? prestamos = null;
+            List<UserDto>? usuarios = null;
+            List<BookDto>? libros = null;
 
-            var prestamos = prestamosResult.IsSuccess ? prestamosResult.Data : null;
-            var usuarios = usuariosResult.IsSuccess ? usuariosResult.Data : null;
-            var libros = librosResult.IsSuccess ? librosResult.Data : null;
+            try
+            {
+                var responseLoans = await client.GetAsync("api/Loan");
+                var jsonLoans = await responseLoans.Content.ReadAsStringAsync();
+                var resultLoans = JsonConvert.DeserializeObject<ApiResult<List<LoanDto>>>(jsonLoans);
+                if (resultLoans != null && resultLoans.IsSuccess)
+                    prestamos = resultLoans.Data;
 
-            var prestamosPendientes = new List<dynamic>();
+                var responseUsers = await client.GetAsync("api/User");
+                var jsonUsers = await responseUsers.Content.ReadAsStringAsync();
+                var resultUsers = JsonConvert.DeserializeObject<ApiResult<List<UserDto>>>(jsonUsers);
+                if (resultUsers != null && resultUsers.IsSuccess)
+                    usuarios = resultUsers.Data;
+
+                var responseBooks = await client.GetAsync("api/Book");
+                var jsonBooks = await responseBooks.Content.ReadAsStringAsync();
+                var resultBooks = JsonConvert.DeserializeObject<ApiResult<List<BookDto>>>(jsonBooks);
+                if (resultBooks != null && resultBooks.IsSuccess)
+                    libros = resultBooks.Data;
+            }
+            catch { }
+
             var etiquetasPrestamos = new Dictionary<Guid, string>();
+            var prestamosPendientes = new List<object>();
 
             if (prestamos != null && usuarios != null && libros != null)
             {

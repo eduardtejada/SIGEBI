@@ -5,15 +5,10 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 	</PropertyGroup>
 	<ItemGroup>
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
-	    <PrivateAssets>all</PrivateAssets>
-	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-	  </PackageReference>
+	  <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 	</ItemGroup>
-		<ItemGroup>
-			<ProjectReference Include="..\SIGEBI.Domain\SIGEBI.Domain.csproj" />
-			<ProjectReference Include="..\SIGEBI.Application\SIGEBI.Application.csproj" />
-			<ProjectReference Include="..\SIGEBI.IOC\SIGEBI.IOC.csproj" />
-			<ProjectReference Include="..\SIGEBI.Persistence\SIGEBI.Persistence.csproj" />
-		</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\SIGEBI.Domain\SIGEBI.Domain.csproj" />
+		<ProjectReference Include="..\SIGEBI.Application\SIGEBI.Application.csproj" />
+	</ItemGroup>
 </Project>

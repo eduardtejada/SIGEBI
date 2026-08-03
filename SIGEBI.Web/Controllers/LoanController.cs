@@ -1,42 +1,58 @@
 using Microsoft.AspNetCore.Mvc;
-using SIGEBI.Application.Interfaces;
-using System.Linq;
+using Newtonsoft.Json;
+using SIGEBI.Application.Dtos.Catalog;
+using SIGEBI.Application.Dtos.Loans;
+using SIGEBI.Application.Dtos.Users;
+using SIGEBI.Web.Models;
+using System.Text;
 
 namespace SIGEBI.Web.Controllers
 {
     public class LoanController : Controller
     {
-        private readonly ILoanService _loanService;
-        private readonly IUserService _userService;
-        private readonly IBookService _bookService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public LoanController(ILoanService loanService, IUserService userService, IBookService bookService)
+        public LoanController(IHttpClientFactory httpClientFactory)
         {
-            _loanService = loanService;
-            _userService = userService;
-            _bookService = bookService;
+            _httpClientFactory = httpClientFactory;
         }
 
-        // GET: Loan
         public async Task<IActionResult> Index()
         {
-            var result = await _loanService.GetAllAsync();
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+            List<LoanDto> loans = new List<LoanDto>();
 
-            await CargarListasParaFormulario();
-
-            if (!result.IsSuccess)
+            try
             {
-                ViewBag.Message = result.Message;
-                return View();
+                var response = await client.GetAsync("api/Loan");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<LoanDto>>>(json);
+
+                if (result != null && result.IsSuccess && result.Data != null)
+                {
+                    loans = result.Data;
+                }
+                else
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "Error al obtener los préstamos."
+                        : result.Message;
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Message = "El servicio de API no está disponible actualmente.";
             }
 
-            return View(result.Data);
+            await CargarListasParaFormulario(client);
+
+            return View(loans);
         }
 
         [HttpPost]
         public async Task<IActionResult> Solicitar(Guid userId, Guid bookId, DateTime dueDate)
         {
-            var dto = new SIGEBI.Application.Dtos.Loans.SaveLoanDto
+            var dto = new SaveLoanDto
             {
                 UserId = userId,
                 BookId = bookId,
@@ -44,24 +60,69 @@ namespace SIGEBI.Web.Controllers
                 CreatedBy = "Admin"
             };
 
-            var result = await _loanService.SaveAsync(dto);
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
 
-            var listResult = await _loanService.GetAllAsync();
-            ViewBag.Exito = result.IsSuccess ? result.Message : null;
-            ViewBag.Message = result.IsSuccess ? null : result.Message;
+            try
+            {
+                var json = JsonConvert.SerializeObject(dto);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            await CargarListasParaFormulario();
+                var response = await client.PostAsync("api/Loan", content);
+                var responseJson = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult>(responseJson);
 
-            return View("Index", listResult.Data);
+                if (result != null && result.IsSuccess)
+                {
+                    ViewBag.Exito = result.Message;
+                }
+                else
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "Error al solicitar el préstamo."
+                        : result.Message;
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Message = "El servicio de API no está disponible para registrar solicitudes.";
+            }
+
+            List<LoanDto> loans = new List<LoanDto>();
+            try
+            {
+                var response = await client.GetAsync("api/Loan");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<LoanDto>>>(json);
+                if (result != null && result.IsSuccess && result.Data != null)
+                    loans = result.Data;
+            }
+            catch { }
+
+            await CargarListasParaFormulario(client);
+
+            return View("Index", loans);
         }
 
-        private async Task CargarListasParaFormulario()
+        private async Task CargarListasParaFormulario(HttpClient client)
         {
-            var usuariosResult = await _userService.GetAllAsync();
-            var librosResult = await _bookService.GetAllAsync();
+            List<UserDto>? usuarios = null;
+            List<BookDto>? libros = null;
 
-            var usuarios = usuariosResult.IsSuccess ? usuariosResult.Data : null;
-            var libros = librosResult.IsSuccess ? librosResult.Data : null;
+            try
+            {
+                var responseUsers = await client.GetAsync("api/User");
+                var jsonUsers = await responseUsers.Content.ReadAsStringAsync();
+                var resultUsers = JsonConvert.DeserializeObject<ApiResult<List<UserDto>>>(jsonUsers);
+                if (resultUsers != null && resultUsers.IsSuccess)
+                    usuarios = resultUsers.Data;
+
+                var responseBooks = await client.GetAsync("api/Book");
+                var jsonBooks = await responseBooks.Content.ReadAsStringAsync();
+                var resultBooks = JsonConvert.DeserializeObject<ApiResult<List<BookDto>>>(jsonBooks);
+                if (resultBooks != null && resultBooks.IsSuccess)
+                    libros = resultBooks.Data;
+            }
+            catch { }
 
             ViewBag.Usuarios = usuarios;
             ViewBag.Libros = libros;

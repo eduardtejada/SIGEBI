@@ -1,42 +1,73 @@
 using Microsoft.AspNetCore.Mvc;
-using SIGEBI.Application.Interfaces;
+using Newtonsoft.Json;
+using SIGEBI.Application.Dtos.Notifications;
+using SIGEBI.Web.Models;
+using System.Text;
 
 namespace SIGEBI.Web.Controllers
 {
     public class NotificationController : Controller
     {
-        private readonly INotificationService _notificationService;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public NotificationController(INotificationService notificationService)
+        public NotificationController(IHttpClientFactory httpClientFactory)
         {
-            _notificationService = notificationService;
+            _httpClientFactory = httpClientFactory;
         }
 
-        
         public async Task<IActionResult> Index()
         {
-            var result = await _notificationService.GetAllAsync();
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+            List<NotificationDto> notifications = new List<NotificationDto>();
 
-            if (!result.IsSuccess)
+            try
             {
-                ViewBag.Message = result.Message;
-                return View();
+                var response = await client.GetAsync("api/Notification");
+                var json = await response.Content.ReadAsStringAsync();
+                var result = JsonConvert.DeserializeObject<ApiResult<List<NotificationDto>>>(json);
+
+                if (result != null && result.IsSuccess && result.Data != null)
+                {
+                    notifications = result.Data;
+                }
+                else
+                {
+                    ViewBag.Message = string.IsNullOrEmpty(result?.Message)
+                        ? "Error al obtener las notificaciones."
+                        : result.Message;
+                }
+            }
+            catch (Exception)
+            {
+                ViewBag.Message = "El servicio de API no está disponible actualmente.";
             }
 
-            return View(result.Data);
+            return View(notifications);
         }
 
         [HttpPost]
         public async Task<IActionResult> MarcarLeida(Guid id)
         {
-            var dto = new SIGEBI.Application.Dtos.Notifications.UpdateNotificationDto
+            var dto = new UpdateNotificationDto
             {
                 Id = id,
                 WasRead = true,
                 UpdatedBy = "Admin"
             };
 
-            await _notificationService.UpdateAsync(dto);
+            var client = _httpClientFactory.CreateClient("SIGEBIApi");
+
+            try
+            {
+                var json = JsonConvert.SerializeObject(dto);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                await client.PutAsync("api/Notification", content);
+            }
+            catch (Exception)
+            {
+                TempData["Error"] = "El servicio de API no está disponible para actualizar notificaciones.";
+            }
 
             return RedirectToAction("Index");
         }

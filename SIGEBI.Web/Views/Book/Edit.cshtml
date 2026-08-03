@@ -1,0 +1,50 @@
+@model SIGEBI.Application.Dtos.Catalog.BookDto
+
+@{
+    ViewData["Title"] = "Editar Libro";
+}
+
+<div class="sg-page-header">
+    <h1>Editar Libro</h1>
+    <a class="sg-btn-outline" asp-controller="Book" asp-action="Index">&#8592; Volver</a>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <div class="sg-alert sg-alert-warning">@ViewBag.Message</div>
+}
+
+<div class="sg-form-card">
+    <form method="post" asp-controller="Book" asp-action="Edit">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <input type="hidden" name="isbn" value="@Model.ISBN" />
+
+        <div class="sg-field">
+            <label>ISBN</label>
+            <input type="text" value="@Model.ISBN" disabled style="opacity:0.6; cursor:not-allowed;" />
+            <small style="color:var(--sg-text-muted, #888);">El ISBN no se puede modificar.</small>
+        </div>
+        <div class="sg-field">
+            <label>T&iacute;tulo</label>
+            <input type="text" name="title" value="@Model.Title" required />
+        </div>
+        <div class="sg-field">
+            <label>Autor</label>
+            <input type="text" name="author" value="@Model.Author" required />
+        </div>
+        <div class="sg-field">
+            <label>Categor&iacute;a</label>
+            <input type="text" name="category" value="@Model.Category" required />
+        </div>
+        <div class="sg-field">
+            <label>Cantidad de ejemplares</label>
+            <input type="number" name="totalCopies" value="@Model.TotalCopies" min="1" required />
+        </div>
+
+        <div style="display:flex; gap:1rem; margin-top:1.5rem;">
+            <button type="submit" class="sg-btn">Guardar cambios</button>
+            <a class="sg-btn-outline" asp-controller="Book" asp-action="Index">Cancelar</a>
+        </div>
+    </form>
+</div>
